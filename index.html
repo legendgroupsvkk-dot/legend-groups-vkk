@@ -6,35 +6,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LEGEND GROUPS VKK</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 
 <header>
   <h1>LEGEND GROUPS VKK</h1>
   <p>Association Management System</p>
-  <p>Founded 2009</p>
 </header>
 
 <main>
+
+  <!-- LOGIN SECTION -->
   <section class="login-box" id="loginSection">
     <h2>Admin / Member Login</h2>
 
     <label>Email Address</label>
-    <input id="loginId" type="email" placeholder="Enter email">
+    <input
+      type="email"
+      id="loginId"
+      placeholder="Enter email address"
+    >
 
     <label>Password</label>
-    <input id="password" type="password" placeholder="Enter password">
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter password"
+    >
 
     <button id="loginBtn">Login</button>
+
     <p id="message"></p>
   </section>
 
+  <!-- DASHBOARD SECTION -->
   <section id="dashboard" hidden>
+
     <h2 id="welcome"></h2>
     <p id="userRole"></p>
 
     <div class="dashboard-grid">
+
       <div class="login-box">
         <h3>Total Members</h3>
         <p id="totalMembers">Loading...</p>
@@ -59,17 +72,26 @@
         <h3>Donation Collection</h3>
         <p id="totalDonations">Loading...</p>
       </div>
+
     </div>
 
     <p id="dashboardMessage"></p>
+
     <button id="logoutBtn">Logout</button>
+
   </section>
+
 </main>
 
 <footer>
   <p>© 2026 LEGEND GROUPS VKK</p>
 </footer>
 
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Website JavaScript -->
 <script src="app.js"></script>
+
 </body>
 </html>
