@@ -118,7 +118,7 @@ async function loadMembers(searchTerm = "") {
       .order("member_id", { ascending: true });
 
     if (searchTerm.trim()) {
-      const term = searchTerm.trim().replace(/[%_,()]/g, " ");
+      const term = searchTerm.trim().replace(/[%\_,()]/g, " ");
 
       query = query.or(
         `member_id.ilike.%${term}%,full_name.ilike.%${term}%`
@@ -157,11 +157,21 @@ async function loadMembers(searchTerm = "") {
       const actionCell = document.createElement("td");
 
       if (member.status === "inactive") {
-        actionCell.textContent = "Inactive";
+        const activeButton = document.createElement("button");
+        activeButton.type = "button";
+        activeButton.textContent = "Make Active";
+
+        activeButton.addEventListener("click", () => {
+          makeMemberActive(member);
+        });
+
+        actionCell.appendChild(activeButton);
+
       } else {
         const editButton = document.createElement("button");
         editButton.type = "button";
         editButton.textContent = "Edit";
+
         editButton.addEventListener("click", () => {
           openEditMember(member);
         });
@@ -169,6 +179,7 @@ async function loadMembers(searchTerm = "") {
         const inactiveButton = document.createElement("button");
         inactiveButton.type = "button";
         inactiveButton.textContent = "Make Inactive";
+
         inactiveButton.addEventListener("click", () => {
           makeMemberInactive(member);
         });
@@ -219,7 +230,6 @@ async function saveMember(event) {
 
   const button = $("saveMemberBtn");
   const result = $("editMemberMessage");
-
   const id = $("editMemberId").value;
 
   button.disabled = true;
@@ -292,6 +302,41 @@ async function makeMemberInactive(member) {
   } catch (error) {
     $("memberListMessage").textContent =
       "Unable to update status: " + error.message;
+  }
+}
+
+// MAKE MEMBER ACTIVE
+async function makeMemberActive(member) {
+  const confirmAction = confirm(
+    "Make " + member.full_name +
+    " (" + member.member_id + ") active again?"
+  );
+
+  if (!confirmAction) return;
+
+  $("memberListMessage").textContent =
+    "Activating member...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("members")
+      .update({
+        status: "active",
+        inactive_date: null
+      })
+      .eq("id", member.id);
+
+    if (error) throw error;
+
+    $("memberListMessage").textContent =
+      member.member_id + " is now active.";
+
+    await loadMembers();
+    await loadAdminDashboard();
+
+  } catch (error) {
+    $("memberListMessage").textContent =
+      "Unable to activate member: " + error.message;
   }
 }
 
