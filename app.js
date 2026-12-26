@@ -10,45 +10,126 @@ const supabaseClient = window.supabase.createClient(
 const loginButton = document.getElementById("loginBtn");
 const message = document.getElementById("message");
 
-if (loginButton) {
-  loginButton.addEventListener("click", async () => {
-    const loginId = document.getElementById("loginId").value.trim();
-    const password = document.getElementById("password").value;
+loginButton.addEventListener("click", async () => {
+  const email = document.getElementById("loginId").value.trim();
+  const password = document.getElementById("password").value;
 
-    if (!loginId || !password) {
-      message.textContent = "Please enter email and password.";
-      return;
-    }
+  if (!email || !password) {
+    message.textContent = "Enter email and password.";
+    return;
+  }
 
-    message.textContent = "Checking login...";
-    loginButton.disabled = true;
+  loginButton.disabled = true;
+  message.textContent = "Checking login...";
 
-    try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: loginId,
-        password: password
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
       });
 
-      if (error) throw error;
+    if (error) throw error;
 
-      const { data: profile, error: profileError } =
-        await supabaseClient
-          .from("profiles")
-          .select("full_name, role, member_id")
-          .eq("id", data.user.id)
-          .single();
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("full_name, role, member_id")
+        .eq("id", data.user.id)
+        .single();
 
-      if (profileError) throw profileError;
+    if (profileError) throw profileError;
 
-      message.textContent =
-        "Welcome " + profile.full_name + "! Role: " + profile.role;
+    document.getElementById("loginSection").hidden = true;
+    document.getElementById("dashboard").hidden = false;
 
-    } catch (error) {
-      message.textContent = "Login failed: " + error.message;
-    } finally {
-      loginButton.disabled = false;
+    document.getElementById("welcome").textContent =
+      "Welcome " + profile.full_name;
+
+    document.getElementById("userRole").textContent =
+      "Role: " + profile.role;
+
+    if (profile.role === "admin") {
+      await loadAdminDashboard();
+    } else {
+      document.getElementById("dashboardMessage").textContent =
+        "Member dashboard will be available soon.";
     }
-  });
-} else {
-  console.error("Login button not found");
+
+  } catch (error) {
+    message.textContent = "Login failed: " + error.message;
+  } finally {
+    loginButton.disabled = false;
+  }
+});
+
+async function loadAdminDashboard() {
+  const dashboardMessage =
+    document.getElementById("dashboardMessage");
+
+  try {
+    const { count, error: memberError } =
+      await supabaseClient
+        .from("members")
+        .select("*", { count: "exact", head: true });
+
+    if (memberError) throw memberError;
+
+    const { data: finances, error: financeError } =
+      await supabaseClient
+        .from("member_financial_summary")
+        .select(
+          "total_subscription_due, total_subscription_paid, total_subscription_pending, total_donations"
+        );
+
+    if (financeError) throw financeError;
+
+    const totals = finances.reduce((sum, row) => {
+      sum.due += Number(row.total_subscription_due || 0);
+      sum.paid += Number(row.total_subscription_paid || 0);
+      sum.pending += Number(row.total_subscription_pending || 0);
+      sum.donations += Number(row.total_donations || 0);
+      return sum;
+    }, { due: 0, paid: 0, pending: 0, donations: 0 });
+
+    const money = value =>
+      "₹" + value.toLocaleString("en-IN");
+
+    document.getElementById("totalMembers").textContent =
+      count ?? 0;
+
+    document.getElementById("totalDue").textContent =
+      money(totals.due);
+
+    document.getElementById("totalPaid").textContent =
+      money(totals.paid);
+
+    document.getElementById("totalPending").textContent =
+      money(totals.pending);
+
+    document.getElementById("totalDonations").textContent =
+      money(totals.donations);
+
+    dashboardMessage.textContent =
+      "Dashboard data loaded successfully.";
+
+  } catch (error) {
+    dashboardMessage.textContent =
+      "Dashboard data error: " + error.message;
+  }
 }
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    document.getElementById("dashboardMessage").textContent =
+      error.message;
+    return;
+  }
+
+  document.getElementById("dashboard").hidden = true;
+  document.getElementById("loginSection").hidden = false;
+  document.getElementById("message").textContent = "Logged out.";
+  document.getElementById("password").value = "";
+});
