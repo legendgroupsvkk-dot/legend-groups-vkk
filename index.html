@@ -9,31 +9,67 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header>
-    <h1>LEGEND GROUPS VKK</h1>
-    <p>Association Management System</p>
-    <p>Founded 2009</p>
-  </header>
 
-  <main>
-    <section class="login-box">
-      <h2>Member / Admin Login</h2>
+<header>
+  <h1>LEGEND GROUPS VKK</h1>
+  <p>Association Management System</p>
+  <p>Founded 2009</p>
+</header>
 
-      <label for="loginId">Email or Member ID</label>
-      <input id="loginId" type="text" placeholder="Enter Email or Member ID">
+<main>
+  <section class="login-box" id="loginSection">
+    <h2>Admin / Member Login</h2>
 
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Enter Password">
+    <label>Email Address</label>
+    <input id="loginId" type="email" placeholder="Enter email">
 
-      <button id="loginBtn" type="button">Login</button>
-      <p id="message"></p>
-    </section>
-  </main>
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Enter password">
 
-  <footer>
-    <p>© 2026 LEGEND GROUPS VKK</p>
-  </footer>
+    <button id="loginBtn">Login</button>
+    <p id="message"></p>
+  </section>
 
-  <script src="app.js"></script>
+  <section id="dashboard" hidden>
+    <h2 id="welcome"></h2>
+    <p id="userRole"></p>
+
+    <div class="dashboard-grid">
+      <div class="login-box">
+        <h3>Total Members</h3>
+        <p id="totalMembers">Loading...</p>
+      </div>
+
+      <div class="login-box">
+        <h3>Subscription Due</h3>
+        <p id="totalDue">Loading...</p>
+      </div>
+
+      <div class="login-box">
+        <h3>Subscription Paid</h3>
+        <p id="totalPaid">Loading...</p>
+      </div>
+
+      <div class="login-box">
+        <h3>Subscription Pending</h3>
+        <p id="totalPending">Loading...</p>
+      </div>
+
+      <div class="login-box">
+        <h3>Donation Collection</h3>
+        <p id="totalDonations">Loading...</p>
+      </div>
+    </div>
+
+    <p id="dashboardMessage"></p>
+    <button id="logoutBtn">Logout</button>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 LEGEND GROUPS VKK</p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
