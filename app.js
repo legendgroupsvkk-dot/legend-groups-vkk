@@ -1,26 +1,28 @@
 
 const SUPABASE_URL = "https://qzahmebndjsmgsutgbwk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8dCxcMA67zJFCHiydNsEYg_GkFxOVgl";
+const SUPABASE_KEY = "YOUR_EXISTING_PUBLISHABLE_KEY";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-const loginButton = document.getElementById("loginBtn");
-const message = document.getElementById("message");
+// GET HTML ELEMENTS
+const getElement = (id) => document.getElementById(id);
 
 // LOGIN
-loginButton.addEventListener("click", async () => {
-  const email = document.getElementById("loginId").value.trim();
-  const password = document.getElementById("password").value;
+async function login() {
+  const email = getElement("loginId").value.trim();
+  const password = getElement("password").value;
+  const message = getElement("message");
+  const button = getElement("loginBtn");
 
   if (!email || !password) {
     message.textContent = "Enter email and password.";
     return;
   }
 
-  loginButton.disabled = true;
+  button.disabled = true;
   message.textContent = "Checking login...";
 
   try {
@@ -41,36 +43,38 @@ loginButton.addEventListener("click", async () => {
 
     if (profileError) throw profileError;
 
-    document.getElementById("loginSection").hidden = true;
-    document.getElementById("dashboard").hidden = false;
+    getElement("loginSection").hidden = true;
+    getElement("dashboard").hidden = false;
 
-    document.getElementById("welcome").textContent =
+    getElement("welcome").textContent =
       "Welcome " + profile.full_name;
 
-    document.getElementById("userRole").textContent =
+    getElement("userRole").textContent =
       "Role: " + profile.role;
 
     if (profile.role === "admin") {
-      document.getElementById("memberManagement").hidden = false;
+      getElement("memberManagement").hidden = false;
+
       await loadAdminDashboard();
       await loadMembers();
+
     } else {
-      document.getElementById("memberManagement").hidden = true;
-      document.getElementById("dashboardMessage").textContent =
+      getElement("memberManagement").hidden = true;
+
+      getElement("dashboardMessage").textContent =
         "Member dashboard will be available soon.";
     }
 
   } catch (error) {
     message.textContent = "Login failed: " + error.message;
   } finally {
-    loginButton.disabled = false;
+    button.disabled = false;
   }
-});
+}
 
 // ADMIN DASHBOARD
 async function loadAdminDashboard() {
-  const dashboardMessage =
-    document.getElementById("dashboardMessage");
+  const message = getElement("dashboardMessage");
 
   try {
     const { count, error: memberError } =
@@ -89,7 +93,7 @@ async function loadAdminDashboard() {
 
     if (financeError) throw financeError;
 
-    const totals = finances.reduce((sum, row) => {
+    const totals = (finances || []).reduce((sum, row) => {
       sum.due += Number(row.total_subscription_due || 0);
       sum.paid += Number(row.total_subscription_paid || 0);
       sum.pending += Number(row.total_subscription_pending || 0);
@@ -105,27 +109,30 @@ async function loadAdminDashboard() {
     const money = value =>
       "₹" + value.toLocaleString("en-IN");
 
-    document.getElementById("totalMembers").textContent = count ?? 0;
-    document.getElementById("totalDue").textContent = money(totals.due);
-    document.getElementById("totalPaid").textContent = money(totals.paid);
-    document.getElementById("totalPending").textContent = money(totals.pending);
-    document.getElementById("totalDonations").textContent = money(totals.donations);
+    getElement("totalMembers").textContent = count ?? 0;
+    getElement("totalDue").textContent = money(totals.due);
+    getElement("totalPaid").textContent = money(totals.paid);
+    getElement("totalPending").textContent = money(totals.pending);
+    getElement("totalDonations").textContent =
+      money(totals.donations);
 
-    dashboardMessage.textContent =
-      "Dashboard data loaded successfully.";
+    message.textContent = "Dashboard data loaded successfully.";
 
   } catch (error) {
-    dashboardMessage.textContent =
-      "Dashboard data error: " + error.message;
+    message.textContent =
+      "Dashboard error: " + error.message;
   }
 }
 
 // VIEW ALL MEMBERS
 async function loadMembers(searchTerm = "") {
-  const tableBody = document.getElementById("membersTableBody");
+  const tableBody = getElement("membersTableBody");
+  const listMessage = getElement("memberListMessage");
 
-  const listMessage =
-    document.getElementById("memberListMessage");
+  if (!tableBody || !listMessage) {
+    console.error("Member table HTML elements not found.");
+    return;
+  }
 
   tableBody.innerHTML = "";
   listMessage.textContent = "Loading members...";
@@ -136,16 +143,12 @@ async function loadMembers(searchTerm = "") {
       .select("member_id, full_name, mobile, joined_date, status")
       .order("member_id", { ascending: true });
 
-    if (searchTerm) {
-      const safeTerm = searchTerm
-        .replace(/[%_,()]/g, " ")
-        .trim();
+    if (searchTerm.trim()) {
+      const term = searchTerm.trim().replace(/[%_,()]/g, " ");
 
-      if (safeTerm) {
-        query = query.or(
-          `member_id.ilike.%${safeTerm}%,full_name.ilike.%${safeTerm}%`
-        );
-      }
+      query = query.or(
+        `member_id.ilike.%${term}%,full_name.ilike.%${term}%`
+      );
     }
 
     const { data, error } = await query;
@@ -185,6 +188,8 @@ async function loadMembers(searchTerm = "") {
       "Showing " + data.length + " member(s).";
 
   } catch (error) {
+    console.error("Member loading error:", error);
+
     listMessage.textContent =
       "Unable to load members: " + error.message;
 
@@ -194,100 +199,104 @@ async function loadMembers(searchTerm = "") {
 }
 
 // SEARCH MEMBER
-document.getElementById("searchMemberBtn")
-  .addEventListener("click", async () => {
-
-    const searchTerm =
-      document.getElementById("memberSearch").value.trim();
-
-    await loadMembers(searchTerm);
-  });
+async function searchMembers() {
+  const searchTerm = getElement("memberSearch").value.trim();
+  await loadMembers(searchTerm);
+}
 
 // SHOW ALL MEMBERS
-document.getElementById("showAllMembersBtn")
-  .addEventListener("click", async () => {
-
-    document.getElementById("memberSearch").value = "";
-
-    await loadMembers();
-  });
+async function showAllMembers() {
+  getElement("memberSearch").value = "";
+  await loadMembers();
+}
 
 // ADD NEW MEMBER
-document.getElementById("addMemberForm")
-  .addEventListener("submit", async (event) => {
+async function addMember(event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  const button = getElement("addMemberBtn");
+  const result = getElement("addMemberMessage");
 
-    const button = document.getElementById("addMemberBtn");
-    const result = document.getElementById("addMemberMessage");
+  const fullName = getElement("newMemberName").value.trim();
+  const mobile = getElement("newMemberMobile").value.trim();
+  const email = getElement("newMemberEmail").value.trim();
+  const joiningDate = getElement("newMemberJoiningDate").value;
 
-    const fullName =
-      document.getElementById("newMemberName").value.trim();
+  if (!fullName || !joiningDate) {
+    result.textContent = "Name and joining date are required.";
+    return;
+  }
 
-    const mobile =
-      document.getElementById("newMemberMobile").value.trim();
+  button.disabled = true;
+  result.textContent = "Adding member...";
 
-    const email =
-      document.getElementById("newMemberEmail").value.trim();
+  try {
+    const { data, error } = await supabaseClient
+      .from("members")
+      .insert({
+        full_name: fullName,
+        mobile: mobile || null,
+        email: email || null,
+        joined_date: joiningDate,
+        status: "active"
+      })
+      .select("member_id, full_name")
+      .single();
 
-    const joiningDate =
-      document.getElementById("newMemberJoiningDate").value;
+    if (error) throw error;
 
-    if (!fullName || !joiningDate) {
-      result.textContent = "Name and joining date are required.";
-      return;
-    }
+    result.textContent =
+      "Member added successfully! Member ID: " + data.member_id;
 
-    button.disabled = true;
-    result.textContent = "Adding member...";
+    getElement("addMemberForm").reset();
 
-    try {
-      const { data, error } = await supabaseClient
-        .from("members")
-        .insert({
-          full_name: fullName,
-          mobile: mobile || null,
-          email: email || null,
-          joined_date: joiningDate,
-          status: "active"
-        })
-        .select("member_id, full_name")
-        .single();
+    await loadAdminDashboard();
+    await loadMembers();
 
-      if (error) throw error;
-
-      result.textContent =
-        "Member added successfully! Member ID: " +
-        data.member_id;
-
-      document.getElementById("addMemberForm").reset();
-
-      await loadAdminDashboard();
-      await loadMembers();
-
-    } catch (error) {
-      result.textContent =
-        "Unable to add member: " + error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
+  } catch (error) {
+    result.textContent =
+      "Unable to add member: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 
 // LOGOUT
-document.getElementById("logoutBtn")
-  .addEventListener("click", async () => {
+async function logout() {
+  const message = getElement("dashboardMessage");
 
-    const { error } = await supabaseClient.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut();
 
-    if (error) {
-      document.getElementById("dashboardMessage").textContent =
-        error.message;
-      return;
-    }
+  if (error) {
+    message.textContent = "Logout error: " + error.message;
+    return;
+  }
 
-    document.getElementById("dashboard").hidden = true;
-    document.getElementById("loginSection").hidden = false;
+  getElement("dashboard").hidden = true;
+  getElement("loginSection").hidden = false;
 
-    document.getElementById("message").textContent = "Logged out.";
-    document.getElementById("password").value = "";
-  });
+  getElement("message").textContent = "Logged out.";
+  getElement("password").value = "";
+}
+
+// CONNECT BUTTONS
+getElement("loginBtn").addEventListener("click", login);
+
+getElement("searchMemberBtn").addEventListener(
+  "click",
+  searchMembers
+);
+
+getElement("showAllMembersBtn").addEventListener(
+  "click",
+  showAllMembers
+);
+
+getElement("addMemberForm").addEventListener(
+  "submit",
+  addMember
+);
+
+getElement("logoutBtn").addEventListener("click", logout);
+
+console.log("LEGEND GROUPS VKK app.js loaded successfully.");
