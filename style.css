@@ -1,13 +1,13 @@
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 body {
+  margin: 0;
+  padding: 0;
   font-family: Arial, sans-serif;
-  background: #f2f4f8;
+  background: #f3f5f8;
   color: #222;
 }
 
@@ -15,39 +15,35 @@ header {
   background: #12345a;
   color: white;
   text-align: center;
-  padding: 30px 15px;
+  padding: 25px 12px;
 }
 
 header h1 {
+  margin: 0;
   font-size: 26px;
-  margin-bottom: 10px;
 }
 
 header p {
-  margin-top: 6px;
+  margin: 8px 0 0;
 }
 
 main {
-  min-height: 70vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+  width: 95%;
+  max-width: 1100px;
+  margin: 25px auto;
 }
 
-.login-box {
+section {
   background: white;
-  width: 100%;
-  max-width: 400px;
-  padding: 28px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  padding: 20px;
+  margin-bottom: 22px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
-.login-box h2 {
-  text-align: center;
-  margin-bottom: 24px;
+h2 {
   color: #12345a;
+  margin-top: 0;
 }
 
 label {
@@ -62,17 +58,18 @@ input {
   border: 1px solid #ccc;
   border-radius: 7px;
   font-size: 16px;
+  margin-bottom: 8px;
 }
 
 button {
   width: 100%;
-  padding: 14px;
-  margin-top: 22px;
+  padding: 13px;
+  margin-top: 12px;
   background: #12345a;
   color: white;
   border: none;
   border-radius: 7px;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -80,13 +77,132 @@ button:hover {
   background: #1d4d80;
 }
 
-#message {
-  margin-top: 15px;
-  text-align: center;
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
+#message,
+#memberListMessage,
+#dashboardMessage,
+#addMemberMessage,
+#editMemberMessage {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* Dashboard cards */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+}
+
+/* Member table */
+#membersTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  background: white;
+}
+
+#membersTable th {
+  background: #12345a;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#membersTable td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#membersTable tr:nth-child(even) {
+  background: #f5f7fa;
+}
+
+#membersTable td:last-child {
+  min-width: 170px;
+}
+
+/* Action buttons */
+#membersTable td button {
+  display: inline-block;
+  width: auto;
+  padding: 8px 12px;
+  margin: 4px 3px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#membersTable td button:first-child {
+  background: #167a45;
+}
+
+#membersTable td button:first-child:hover {
+  background: #105c33;
+}
+
+#membersTable td button:last-child {
+  background: #b83232;
+}
+
+#membersTable td button:last-child:hover {
+  background: #8f2020;
+}
+
+/* Edit member section */
+#editMemberSection {
+  border: 2px solid #12345a;
+}
+
+#editMemberSection button {
+  margin-top: 12px;
+}
+
+/* Search area */
+#memberSearch {
+  margin-bottom: 10px;
+}
+
+/* Footer */
 footer {
   text-align: center;
   padding: 18px;
   color: #666;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  main {
+    width: 96%;
+    margin: 12px auto;
+  }
+
+  section {
+    padding: 14px;
+  }
+
+  header h1 {
+    font-size: 21px;
+  }
+
+  #membersTable {
+    font-size: 13px;
+  }
+
+  #membersTable th,
+  #membersTable td {
+    padding: 8px;
+  }
+
+  #membersTable td button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
+  }
 }
