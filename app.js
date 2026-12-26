@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://qzahmebndjsmgsutgbwk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8dCxcMA67zJFCHiydNsEYg_GkFxOVgl";
 
