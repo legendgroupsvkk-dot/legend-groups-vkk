@@ -10,6 +10,7 @@ const supabaseClient = window.supabase.createClient(
 const loginButton = document.getElementById("loginBtn");
 const message = document.getElementById("message");
 
+// LOGIN
 loginButton.addEventListener("click", async () => {
   const email = document.getElementById("loginId").value.trim();
   const password = document.getElementById("password").value;
@@ -52,6 +53,7 @@ loginButton.addEventListener("click", async () => {
     if (profile.role === "admin") {
       document.getElementById("memberManagement").hidden = false;
       await loadAdminDashboard();
+      await loadMembers();
     } else {
       document.getElementById("memberManagement").hidden = true;
       document.getElementById("dashboardMessage").textContent =
@@ -65,6 +67,7 @@ loginButton.addEventListener("click", async () => {
   }
 });
 
+// ADMIN DASHBOARD
 async function loadAdminDashboard() {
   const dashboardMessage =
     document.getElementById("dashboardMessage");
@@ -117,6 +120,99 @@ async function loadAdminDashboard() {
   }
 }
 
+// VIEW ALL MEMBERS
+async function loadMembers(searchTerm = "") {
+  const tableBody =
+    document.getElementById("membersTableBody");
+
+  const listMessage =
+    document.getElementById("memberListMessage");
+
+  tableBody.innerHTML = "";
+  listMessage.textContent = "Loading members...";
+
+  try {
+    let query = supabaseClient
+      .from("members")
+      .select("member_id, full_name, mobile, joined_date, status")
+      .order("member_id", { ascending: true });
+
+    if (searchTerm) {
+      const safeTerm = searchTerm
+        .replace(/[%_,()]/g, " ")
+        .trim();
+
+      if (safeTerm) {
+        query = query.or(
+          `member_id.ilike.%${safeTerm}%,full_name.ilike.%${safeTerm}%`
+        );
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      tableBody.innerHTML =
+        '<tr><td colspan="6">No members found.</td></tr>';
+
+      listMessage.textContent = "No matching members.";
+      return;
+    }
+
+    data.forEach((member, index) => {
+      const row = document.createElement("tr");
+
+      const values = [
+        index + 1,
+        member.member_id,
+        member.full_name,
+        member.mobile || "-",
+        member.joined_date || "-",
+        member.status || "active"
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      tableBody.appendChild(row);
+    });
+
+    listMessage.textContent =
+      "Showing " + data.length + " member(s).";
+
+  } catch (error) {
+    listMessage.textContent =
+      "Unable to load members: " + error.message;
+
+    tableBody.innerHTML =
+      '<tr><td colspan="6">Error loading members.</td></tr>';
+  }
+}
+
+// SEARCH MEMBER
+document.getElementById("searchMemberBtn")
+  .addEventListener("click", async () => {
+
+    const searchTerm =
+      document.getElementById("memberSearch").value.trim();
+
+    await loadMembers(searchTerm);
+  });
+
+// SHOW ALL MEMBERS
+document.getElementById("showAllMembersBtn")
+  .addEventListener("click", async () => {
+
+    document.getElementById("memberSearch").value = "";
+
+    await loadMembers();
+  });
+
 // ADD NEW MEMBER
 document.getElementById("addMemberForm")
   .addEventListener("submit", async (event) => {
@@ -168,6 +264,7 @@ document.getElementById("addMemberForm")
       document.getElementById("addMemberForm").reset();
 
       await loadAdminDashboard();
+      await loadMembers();
 
     } catch (error) {
       result.textContent =
@@ -192,8 +289,6 @@ document.getElementById("logoutBtn")
     document.getElementById("dashboard").hidden = true;
     document.getElementById("loginSection").hidden = false;
 
-    document.getElementById("message").textContent =
-      "Logged out.";
-
+    document.getElementById("message").textContent = "Logged out.";
     document.getElementById("password").value = "";
   });
