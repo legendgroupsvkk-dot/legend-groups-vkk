@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +18,7 @@
   <!-- LOGIN -->
   <section class="login-box" id="loginSection">
     <h2>Admin / Member Login</h2>
+
     <label>Email Address</label>
     <input type="email" id="loginId" placeholder="Enter email address">
 
@@ -31,11 +31,13 @@
 
   <!-- DASHBOARD -->
   <section id="dashboard" hidden>
+
     <h2 id="welcome"></h2>
     <p id="userRole"></p>
 
     <!-- FINANCIAL SUMMARY -->
     <div class="dashboard-grid">
+
       <div class="login-box">
         <h3>Total Members</h3>
         <p id="totalMembers">Loading...</p>
@@ -60,18 +62,21 @@
         <h3>Donation Collection</h3>
         <p id="totalDonations">Loading...</p>
       </div>
+
     </div>
 
-    <!-- ADMIN MEMBER MANAGEMENT -->
+    <!-- ADMIN MANAGEMENT -->
     <section id="memberManagement" hidden>
 
       <h2>Member Management</h2>
 
       <!-- ADD MEMBER -->
       <div class="login-box">
+
         <h3>Add New Member</h3>
 
         <form id="addMemberForm">
+
           <label>Full Name</label>
           <input type="text" id="newMemberName" required>
 
@@ -84,13 +89,55 @@
           <label>Joining Date</label>
           <input type="date" id="newMemberJoiningDate" required>
 
-          <button type="submit" id="addMemberBtn">Add Member</button>
+          <button type="submit" id="addMemberBtn">
+            Add Member
+          </button>
+
           <p id="addMemberMessage"></p>
+
+        </form>
+      </div>
+
+      <!-- EDIT MEMBER -->
+      <div class="login-box" id="editMemberSection" hidden>
+
+        <h3>Edit Member Details</h3>
+
+        <form id="editMemberForm">
+
+          <input type="hidden" id="editMemberId">
+
+          <label>Member ID</label>
+          <input type="text" id="editMemberCode" readonly>
+
+          <label>Full Name</label>
+          <input type="text" id="editMemberName" required>
+
+          <label>Mobile Number</label>
+          <input type="tel" id="editMemberMobile">
+
+          <label>Email Address</label>
+          <input type="email" id="editMemberEmail">
+
+          <label>Joining Date</label>
+          <input type="date" id="editMemberJoiningDate" required>
+
+          <button type="submit" id="saveMemberBtn">
+            Save Changes
+          </button>
+
+          <button type="button" id="cancelEditBtn">
+            Cancel
+          </button>
+
+          <p id="editMemberMessage"></p>
+
         </form>
       </div>
 
       <!-- VIEW MEMBERS -->
       <div class="login-box">
+
         <h3>View All Members</h3>
 
         <input
@@ -110,7 +157,9 @@
         <p id="memberListMessage"></p>
 
         <div style="overflow-x:auto;">
+
           <table id="membersTable" border="1" cellpadding="8">
+
             <thead>
               <tr>
                 <th>S.No</th>
@@ -119,23 +168,29 @@
                 <th>Mobile</th>
                 <th>Joining Date</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
+
             <tbody id="membersTableBody">
               <tr>
-                <td colspan="6">Members will appear here.</td>
+                <td colspan="7">Members will appear here.</td>
               </tr>
             </tbody>
+
           </table>
+
         </div>
       </div>
 
     </section>
 
     <p id="dashboardMessage"></p>
+
     <button id="logoutBtn">Logout</button>
 
   </section>
+
 </main>
 
 <footer>
@@ -147,3 +202,4 @@
 
 </body>
 </html>
+
