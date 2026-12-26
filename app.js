@@ -122,8 +122,7 @@ async function loadAdminDashboard() {
 
 // VIEW ALL MEMBERS
 async function loadMembers(searchTerm = "") {
-  const tableBody =
-    document.getElementById("membersTableBody");
+  const tableBody = document.getElementById("membersTableBody");
 
   const listMessage =
     document.getElementById("memberListMessage");
