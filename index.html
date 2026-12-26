@@ -22,21 +22,12 @@
     <h2>Admin / Member Login</h2>
 
     <label>Email Address</label>
-    <input
-      type="email"
-      id="loginId"
-      placeholder="Enter email address"
-    >
+    <input type="email" id="loginId" placeholder="Enter email address">
 
     <label>Password</label>
-    <input
-      type="password"
-      id="password"
-      placeholder="Enter password"
-    >
+    <input type="password" id="password" placeholder="Enter password">
 
     <button id="loginBtn">Login</button>
-
     <p id="message"></p>
   </section>
 
@@ -46,6 +37,7 @@
     <h2 id="welcome"></h2>
     <p id="userRole"></p>
 
+    <!-- FINANCIAL SUMMARY -->
     <div class="dashboard-grid">
 
       <div class="login-box">
@@ -74,6 +66,56 @@
       </div>
 
     </div>
+
+    <!-- ADMIN MEMBER MANAGEMENT -->
+    <section id="memberManagement" hidden>
+
+      <h2>Member Management</h2>
+
+      <div class="login-box">
+        <h3>Add New Member</h3>
+
+        <form id="addMemberForm">
+
+          <label>Full Name</label>
+          <input
+            type="text"
+            id="newMemberName"
+            placeholder="Enter full name"
+            required
+          >
+
+          <label>Mobile Number</label>
+          <input
+            type="tel"
+            id="newMemberMobile"
+            placeholder="Enter mobile number"
+          >
+
+          <label>Email Address</label>
+          <input
+            type="email"
+            id="newMemberEmail"
+            placeholder="Enter email address"
+          >
+
+          <label>Joining Date</label>
+          <input
+            type="date"
+            id="newMemberJoiningDate"
+            required
+          >
+
+          <button type="submit" id="addMemberBtn">
+            Add Member
+          </button>
+
+          <p id="addMemberMessage"></p>
+
+        </form>
+      </div>
+
+    </section>
 
     <p id="dashboardMessage"></p>
 
