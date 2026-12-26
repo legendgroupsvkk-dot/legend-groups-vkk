@@ -13,16 +13,15 @@ const $ = (id) => document.getElementById(id);
 async function login() {
   const email = $("loginId").value.trim();
   const password = $("password").value;
-  const message = $("message");
   const button = $("loginBtn");
 
   if (!email || !password) {
-    message.textContent = "Enter email and password.";
+    $("message").textContent = "Enter email and password.";
     return;
   }
 
   button.disabled = true;
-  message.textContent = "Checking login...";
+  $("message").textContent = "Checking login...";
 
   try {
     const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -42,7 +41,6 @@ async function login() {
 
     $("loginSection").hidden = true;
     $("dashboard").hidden = false;
-
     $("welcome").textContent = "Welcome " + profile.full_name;
     $("userRole").textContent = "Role: " + profile.role;
 
@@ -57,7 +55,7 @@ async function login() {
     }
 
   } catch (error) {
-    message.textContent = "Login failed: " + error.message;
+    $("message").textContent = "Login failed: " + error.message;
   } finally {
     button.disabled = false;
   }
@@ -65,8 +63,6 @@ async function login() {
 
 // ADMIN DASHBOARD
 async function loadAdminDashboard() {
-  const message = $("dashboardMessage");
-
   try {
     const { count, error: memberError } = await supabaseClient
       .from("members")
@@ -98,10 +94,12 @@ async function loadAdminDashboard() {
     $("totalPending").textContent = money(totals.pending);
     $("totalDonations").textContent = money(totals.donations);
 
-    message.textContent = "Dashboard data loaded successfully.";
+    $("dashboardMessage").textContent =
+      "Dashboard data loaded successfully.";
 
   } catch (error) {
-    message.textContent = "Dashboard error: " + error.message;
+    $("dashboardMessage").textContent =
+      "Dashboard error: " + error.message;
   }
 }
 
@@ -116,7 +114,7 @@ async function loadMembers(searchTerm = "") {
   try {
     let query = supabaseClient
       .from("members")
-      .select("member_id, full_name, mobile, joined_date, status")
+      .select("id, member_id, full_name, mobile, email, joined_date, status")
       .order("member_id", { ascending: true });
 
     if (searchTerm.trim()) {
@@ -133,7 +131,7 @@ async function loadMembers(searchTerm = "") {
 
     if (!data || data.length === 0) {
       tableBody.innerHTML =
-        '<tr><td colspan="6">No members found.</td></tr>';
+        '<tr><td colspan="7">No members found.</td></tr>';
       listMessage.textContent = "No matching members.";
       return;
     }
@@ -141,19 +139,45 @@ async function loadMembers(searchTerm = "") {
     data.forEach((member, index) => {
       const row = document.createElement("tr");
 
-      [
+      const values = [
         index + 1,
         member.member_id,
         member.full_name,
         member.mobile || "-",
         member.joined_date || "-",
         member.status || "active"
-      ].forEach(value => {
+      ];
+
+      values.forEach(value => {
         const cell = document.createElement("td");
         cell.textContent = value;
         row.appendChild(cell);
       });
 
+      const actionCell = document.createElement("td");
+
+      if (member.status === "inactive") {
+        actionCell.textContent = "Inactive";
+      } else {
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => {
+          openEditMember(member);
+        });
+
+        const inactiveButton = document.createElement("button");
+        inactiveButton.type = "button";
+        inactiveButton.textContent = "Make Inactive";
+        inactiveButton.addEventListener("click", () => {
+          makeMemberInactive(member);
+        });
+
+        actionCell.appendChild(editButton);
+        actionCell.appendChild(inactiveButton);
+      }
+
+      row.appendChild(actionCell);
       tableBody.appendChild(row);
     });
 
@@ -161,28 +185,117 @@ async function loadMembers(searchTerm = "") {
       "Showing " + data.length + " member(s).";
 
   } catch (error) {
-    console.error("Member loading error:", error);
+    console.error(error);
 
     listMessage.textContent =
       "Unable to load members: " + error.message;
 
     tableBody.innerHTML =
-      '<tr><td colspan="6">Error loading members.</td></tr>';
+      '<tr><td colspan="7">Error loading members.</td></tr>';
   }
 }
 
-// SEARCH
-async function searchMembers() {
-  await loadMembers($("memberSearch").value.trim());
+// OPEN EDIT FORM
+function openEditMember(member) {
+  $("editMemberSection").hidden = false;
+
+  $("editMemberId").value = member.id;
+  $("editMemberCode").value = member.member_id;
+  $("editMemberName").value = member.full_name;
+  $("editMemberMobile").value = member.mobile || "";
+  $("editMemberEmail").value = member.email || "";
+  $("editMemberJoiningDate").value = member.joined_date || "";
+
+  $("editMemberMessage").textContent = "";
+
+  $("editMemberSection").scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
-// SHOW ALL
-async function showAllMembers() {
-  $("memberSearch").value = "";
-  await loadMembers();
+// SAVE EDITED MEMBER
+async function saveMember(event) {
+  event.preventDefault();
+
+  const button = $("saveMemberBtn");
+  const result = $("editMemberMessage");
+
+  const id = $("editMemberId").value;
+
+  button.disabled = true;
+  result.textContent = "Saving changes...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("members")
+      .update({
+        full_name: $("editMemberName").value.trim(),
+        mobile: $("editMemberMobile").value.trim() || null,
+        email: $("editMemberEmail").value.trim() || null,
+        joined_date: $("editMemberJoiningDate").value
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    result.textContent = "Member details updated successfully.";
+
+    $("editMemberSection").hidden = true;
+
+    await loadMembers();
+    await loadAdminDashboard();
+
+  } catch (error) {
+    result.textContent =
+      "Unable to update member: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
-// ADD MEMBER
+// CANCEL EDIT
+function cancelEdit() {
+  $("editMemberForm").reset();
+  $("editMemberSection").hidden = true;
+}
+
+// MAKE MEMBER INACTIVE
+async function makeMemberInactive(member) {
+  const confirmAction = confirm(
+    "Make " + member.full_name +
+    " (" + member.member_id + ") inactive? " +
+    "Their financial history will be preserved."
+  );
+
+  if (!confirmAction) return;
+
+  $("memberListMessage").textContent =
+    "Updating member status...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("members")
+      .update({
+        status: "inactive",
+        inactive_date: new Date().toISOString().slice(0, 10)
+      })
+      .eq("id", member.id);
+
+    if (error) throw error;
+
+    $("memberListMessage").textContent =
+      member.member_id + " is now inactive.";
+
+    await loadMembers();
+    await loadAdminDashboard();
+
+  } catch (error) {
+    $("memberListMessage").textContent =
+      "Unable to update status: " + error.message;
+  }
+}
+
+// ADD NEW MEMBER
 async function addMember(event) {
   event.preventDefault();
 
@@ -222,14 +335,26 @@ async function addMember(event) {
 
     $("addMemberForm").reset();
 
-    await loadAdminDashboard();
     await loadMembers();
+    await loadAdminDashboard();
 
   } catch (error) {
-    result.textContent = "Unable to add member: " + error.message;
+    result.textContent =
+      "Unable to add member: " + error.message;
   } finally {
     button.disabled = false;
   }
+}
+
+// SEARCH MEMBER
+async function searchMembers() {
+  await loadMembers($("memberSearch").value.trim());
+}
+
+// SHOW ALL MEMBERS
+async function showAllMembers() {
+  $("memberSearch").value = "";
+  await loadMembers();
 }
 
 // LOGOUT
@@ -247,11 +372,13 @@ async function logout() {
   $("password").value = "";
 }
 
-// BUTTON CONNECTIONS
+// CONNECT BUTTONS
 $("loginBtn").addEventListener("click", login);
 $("searchMemberBtn").addEventListener("click", searchMembers);
 $("showAllMembersBtn").addEventListener("click", showAllMembers);
 $("addMemberForm").addEventListener("submit", addMember);
+$("editMemberForm").addEventListener("submit", saveMember);
+$("cancelEditBtn").addEventListener("click", cancelEdit);
 $("logoutBtn").addEventListener("click", logout);
 
 console.log("LEGEND GROUPS VKK loaded successfully.");
